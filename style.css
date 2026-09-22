@@ -104,11 +104,37 @@ body[data-theme="todas"] {
   letter-spacing: -1px;
 }
 
-/* Wrapper onde js/app-init.js clona o mobile-template.
+/* Wrapper onde js/app-init.js clona o template certo (desktop ou mobile).
    display:contents faz o filho dele virar item direto do flex do body,
    como se o wrapper não existisse. */
 #app-mount {
   display: contents;
+}
+
+.main-container {
+  display: flex;
+  gap: 30px;
+  width: 100%;
+  max-width: 1400px;
+  flex-grow: 1;
+  min-height: 0;
+  height: 90vh;
+}
+
+/* --- COLUNA DA ESQUERDA (PLAYER & PLAYLIST) --- */
+.player-column {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.playlist-search-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  min-height: 0;
 }
 
 #playlist {
@@ -121,12 +147,26 @@ body[data-theme="todas"] {
   border: 1px solid var(--glass-border-50);
   border-radius: 12px;
   flex-grow: 1;
-
   overflow-y: auto;
-
   box-shadow: 0 4px 15px var(--shadow-black-05);
 }
 
+/* --- Barra de Controles com Dropdowns Lado a Lado --- */
+.controls-bar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.playlist-selector-container {
+  flex: 1;
+}
+
+.instrument-selector-container {
+  flex: 1;
+}
+
+#playlist-selector,
 #instrument-selector {
   width: 100%;
   padding: 10px;
@@ -141,6 +181,7 @@ body[data-theme="todas"] {
   transition: all 0.3s ease;
 }
 
+#playlist-selector:hover,
 #instrument-selector:hover {
   background-color: var(--glass-bg-80);
 }
@@ -329,7 +370,9 @@ body[data-theme="todas"] {
 #playlist li.active {
   background-color: var(--color-active-bg);
   font-weight: bold;
-  color: var(--color-text-muted);
+  color: var(--color-text-dark);
+  border-left: 4px solid var(--color-brand-purple);
+  padding-left: 11px;
 }
 
 .song-indicators {
@@ -370,6 +413,14 @@ body[data-theme="todas"] {
 .melody-column strong {
   color: var(--color-text-dark) !important;
   font-weight: 600 !important;
+}
+
+#toggle-player-btn {
+  display: none;
+}
+
+.mobile-search-fab {
+  display: none;
 }
 
 /* --- ESTILOS DOS MEDLEYS --- */

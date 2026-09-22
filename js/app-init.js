@@ -1,10 +1,29 @@
-// App agora é sempre o fluxo mobile (Home -> Lista -> Partitura, mobile-home.js),
-// em qualquer tamanho de tela — em telas largas o CSS (css/mobile-home.css) exibe
-// esse fluxo como um "celular" centralizado.
+const MOBILE_BREAKPOINT = 768;
+const isMobile = window.innerWidth <= MOBILE_BREAKPOINT;
 
-const template = document.getElementById('mobile-template');
+const templateId = isMobile ? 'mobile-template' : 'desktop-template';
+const template = document.getElementById(templateId);
 const mount = document.getElementById('app-mount');
 mount.appendChild(template.content.cloneNode(true));
 
-document.body.classList.add('mobile-home-body');
-import('./mobile-home.js');
+if (isMobile) {
+  document.body.classList.add('mobile-home-body');
+  import('./mobile-home.js');
+} else {
+  import('../script.js');
+}
+
+// Quando o usuário redimensiona a janela (ex.: abrindo DevTools ou girando a tela)
+// cruzando o breakpoint de 768px, recarrega para montar o template correto.
+let lastIsMobile = isMobile;
+let resizeTimeout = null;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimeout);
+  resizeTimeout = setTimeout(() => {
+    const currentIsMobile = window.innerWidth <= MOBILE_BREAKPOINT;
+    if (currentIsMobile !== lastIsMobile) {
+      window.location.reload();
+    }
+  }, 150);
+});
+

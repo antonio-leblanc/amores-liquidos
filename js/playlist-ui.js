@@ -79,3 +79,44 @@ export const PLAYLIST_GROUPS = [
   },
 ];
 
+export function populatePlaylistSelector(player) {
+  player.playlistSelector.innerHTML = '';
+
+  const hasMedleys = typeof medleys !== 'undefined' && Object.keys(medleys).length > 0;
+
+  PLAYLIST_GROUPS.forEach(group => {
+    const optgroup = document.createElement('optgroup');
+    optgroup.label = group.label;
+    let hasOptions = false;
+
+    group.entries.forEach(entry => {
+      if (entry === 'Medleys') {
+        if (!hasMedleys) return;
+        const option = document.createElement('option');
+        option.value = 'Medleys';
+        option.innerText = '🧩 Medleys';
+        optgroup.appendChild(option);
+        hasOptions = true;
+        return;
+      }
+
+      const key = typeof entry === 'string' ? entry : entry.key;
+      const label = typeof entry === 'string' ? entry : entry.label;
+      if (!playlists[key]) return;
+      const option = document.createElement('option');
+      option.value = key;
+      option.innerText = label;
+      optgroup.appendChild(option);
+      hasOptions = true;
+    });
+
+    if (hasOptions) {
+      player.playlistSelector.appendChild(optgroup);
+    }
+  });
+
+  player.playlistSelector.value = typeof defaultPlaylistName !== 'undefined' && playlists[defaultPlaylistName]
+    ? defaultPlaylistName
+    : (playlists['🎭 Carnaval'] ? '🎭 Carnaval' : Object.keys(playlists)[0]);
+}
+

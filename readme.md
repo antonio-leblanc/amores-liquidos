@@ -1,82 +1,81 @@
-# Amores Líquidos & Carnaval - Music Player & Partituras
+# Amores Líquidos & Carnaval — Player & Partituras
 
-> **Para IA:** Este README explica a estrutura e fluxo de trabalho do projeto para facilitar automações e manutenção.
+Player de música + partituras em texto (solfejo) pra estudar o repertório de fanfarra/bloco. Site estático no GitHub Pages: <http://antonioleblanc.com/amores-liquidos/>.
 
-## 🎯 **Projeto e Visão**
+Dois repertórios:
 
-Este player serve como guia de estudo para fanfarras e blocos.
-1.  **Repertório Amores Líquidos**: Arranjos extraídos do Songbook oficial (Word).
-2.  **Repertório Carnaval**: Novos arranjos construídos manualmente em Markdown para expansão do bloco.
+1. **Amores Líquidos** — arranjos extraídos do Songbook oficial (Word) pra `arranjos/amores/`.
+2. **Carnaval** — arranjos novos escritos à mão em Markdown em `arranjos/carnaval/`. É onde está o trabalho hoje (ver `docs/gap-report.md`).
 
-**Objetivo**: Oferecer playlists inteligentes (Assinatura, Novas, GIG) e suporte a Medleys com renderização específica na interface.
-
-## 🔄 **Fluxo de Trabalho Principal**
-
-O processo de atualização é automatizado:
-
-### **1. Sincronização Completa**
-Sempre que o Word oficial ou os arquivos YAML em `playlists/` forem alterados:
-```ps1
-.\convert.ps1
-```
-*Nota: A pasta `arranjos/amores/` é limpa e recriada do zero a cada execução deste script.*
-
-### **2. Adicionar Novo Material**
-- **Áudio**: MP3 em `music/` (slug_com_underscore).
-- **Arranjos Carnaval**: Criar pasta em `arranjos/carnaval/{slug}/` com arquivos `.md` por instrumento.
-- **Playlists/Medleys**: Editar `playlists/amores.yml` ou `playlists/carnaval.yml`.
-- **Transposição Automática** (Experimental): Se você tiver apenas um instrumento (ex: Tenor) e quiser os outros:
-    ```ps1
-    cd scripts
-    uv run transpose_melody.py [slug_da_musica]
-    ```
-
-## 📁 **Estrutura do Repositório**
+## Como funciona
 
 ```
-amores-liquidos/
-├── index.html              # Aplicação principal (Player & Partituras)
-├── script.js               # Inteligência do Front-end
-├── style.css               # Design System
-├── repertoire-data.js      # Banco de dados unificado (GERADO AUTOMATICAMENTE)
-├── arranjos/               # Biblioteca de Arranjos
-│   ├── amores/             # Extraídos do Word (Gerado)
-│   └── carnaval/           # Criados manualmente (Fonte)
-├── playlists/              # Fonte da Verdade (YAML)
-│   ├── amores.yml          # Core Amores
-│   └── carnaval.yml        # Novos repertórios
-├── scripts/                # Motores de Automação (Python)
-│   ├── sync_amores_from_word.py   # Word -> Markdown Amores
-│   ├── compile_repertoire_data.py # YAML + MD -> JS Database
-│   ├── transpose_melody.py        # Automação de Transposição (Gemini)
-│   └── utils.py                   # Lógica compartilhada (Slugs, Nomes)
-├── music/                  # Biblioteca MP3
-└── raw_songbook/           # Fonte Primária (DOCX)
+playlists/*.yml  ─┐
+arranjos/**/*.md ─┼─> scripts/compile_repertoire_data.py ─> repertoire-data.js ─> index.html
+music/*.mp3      ─┘
 ```
 
-## ⚙️ **Manual de Operação**
+- **Fonte da verdade**: `playlists/amores.yml` e `playlists/carnaval.yml` (`Songs`, `Playlists`, e `Medleys` no Amores).
+- **Slug** é a chave de tudo: `music/{slug}.mp3`, `arranjos/{repertorio}/{slug}/{instrumento}.md`.
+- Instrumentos: `sax_alto.md` (Eb), `trombone.md` (C), `trompete___tenor.md` (Bb) — ou `trompete.md` / `sax_tenor.md` separados.
+- `repertoire-data.js` é **gerado**: não editar à mão.
 
-```ps1
-# Requisitos: Python (uv), Pandoc (para conversão Word)
+## Fluxo de trabalho
 
-# Setup de Ambiente
-cd scripts
-uv sync
-cd ..
+Setup (uma vez): `uv` instalado; `pandoc` só se for sincronizar o Word.
 
-# Sincronização e Geração de Dados
-.\convert.ps1
-
-# Servidor Local
-npx http-server .
+```bash
+./convert.sh          # Linux/macOS
+.\convert.ps1         # Windows (exige o .docx; não gera o gap report)
 ```
 
-## 🤖 **Diretrizes para IA**
-- **Protocolo**: Seguir estritamente `ai-agent.md`.
-- **Fonte de Verdade**: Toda configuração de playlists reside em `playlists/*.yml`.
-- **Scripts de Build**: 
-    - `scripts/sync_amores_from_word.py` processa o songbook fixo.
-    - `scripts/compile_repertoire_data.py` consolida tudo para o player.
-- **Aparência**: O frontend é premium, responsivo e possui tema dinâmico de Carnaval.
+O `convert.sh`:
 
+1. Se houver `.docx` em `raw_songbook/` (pasta fora do git), converte com pandoc e recria `arranjos/amores/` do zero. Sem `.docx`, pula esse passo.
+2. Regera `repertoire-data.js` e `docs/gap-report.md` (músicas sem partitura, partituras sem música, mp3s órfãos).
 
+**Rode depois de qualquer mudança em `playlists/`, `arranjos/` ou `music/`** — senão o site não enxerga.
+
+### Adicionar material
+
+- **Áudio**: `music/{slug}.mp3`.
+- **Arranjo Carnaval**: `arranjos/carnaval/{slug}/{instrumento}.md`.
+- **Playlist/Medley**: editar o YAML. `cd scripts && uv run repertoire_gaps.py --fix-orphans` põe mp3s fora de playlist no `Songs:` do Carnaval em ordem alfabética.
+- **Transposição** (experimental, via Gemini, precisa de `GEMINI_API_KEY` em `scripts/.env`): `cd scripts && uv run transpose_melody.py {slug}` gera os outros instrumentos a partir de um. Usa `prompts/especialista_amores.md` como contexto.
+
+### Rodar local
+
+```bash
+python -m http.server 8000     # ou: npx http-server .
+```
+
+### Testes
+
+```bash
+cd scripts && uv run --with pytest pytest -q
+```
+
+## Estrutura
+
+```
+index.html               # app: escolhe template desktop ou mobile (breakpoint 768px)
+js/app-init.js           # monta o template e carrega o front certo
+style.css                # base + temas por playlist (desktop e mobile)
+script.js                # front desktop (duas colunas)
+js/mobile-home.js + css/mobile-home.css   # front mobile (Home / Lista / Partitura)
+js/audio-player.js, js/melody-viewer.js, js/playlist-ui.js   # módulos compartilhados
+repertoire-data.js       # GERADO
+playlists/               # YAML (fonte da verdade)
+arranjos/amores|carnaval # partituras .md
+music/                   # mp3
+prompts/                 # prompt do especialista de arranjos (fonte única)
+scripts/                 # Python (uv): sync Word, compile, gaps, transposição
+docs/                    # visão, todo, ideias, gap report
+convert.sh / convert.ps1 # build
+```
+
+## Para agentes de IA
+
+- Protocolo em `AGENTS.md`.
+- Não editar `repertoire-data.js`, `docs/gap-report.md` nem `arranjos/amores/` à mão: são gerados.
+- Os dois fronts (desktop e mobile) são usados de verdade: mudança de UI precisa funcionar nos dois.

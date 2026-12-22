@@ -362,6 +362,8 @@ const songData = [
     "id": "gimme_gimme_gimme",
     "title": "Gimme Gimme Gimme",
     "melodies": {
+      "🎷 Sax Alto": "arranjos/carnaval/gimme_gimme_gimme/sax_alto.md",
+      "📯 Trombone": "arranjos/carnaval/gimme_gimme_gimme/trombone.md",
       "🎺 Trompete / Tenor": "arranjos/carnaval/gimme_gimme_gimme/trompete___tenor.md"
     }
   },

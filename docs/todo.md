@@ -15,3 +15,5 @@
 - acessibilidade: botões de ícone em `index.html` (`play`, `prev`, `next`, `random`) sem `aria-label`/`title` (só `share` e `speed-btn` têm)
 
 - CDNs (`marked.js`, Font Awesome) sem atributo `integrity` (SRI)
+
+- transposição determinística: trocar o Gemini do `scripts/transpose_melody.py` por código (subir/descer N semitons por nota, mantendo estrutura e `Tom:`). Sem API key, sem nota alucinada. Antes de fazer, fechar a convenção de oitava da notação (maiúscula/minúscula em `la si Do#`, notas entre parênteses) e como tratar extensão de cada instrumento.
